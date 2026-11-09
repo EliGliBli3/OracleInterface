@@ -126,6 +126,6 @@ if __name__ == '__main__':
 #   -  -  -  -  -
 
     while alive:
-        input(f"\n{"="*50}Press any key to return to the home screen...")
+        input(f"{"="*50}\nPress any key to return to the home screen...\n{'='*50}")
         cli.go_to_page(cli.get_home_page())
 
