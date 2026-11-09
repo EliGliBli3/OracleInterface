@@ -8,7 +8,6 @@ import Oracle.nav as nav
 from Oracle.interface import new_work_order
 from Oracle.web import WorkOrder
 
-import lxml # For pipreqs
 import pandas as pd
 
 from main import PROFILE_DIR, AUTH_STATE, ORACLE_HOST, ORACLE_TEST_HOST
