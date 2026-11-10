@@ -125,7 +125,7 @@ def prompt_login(test_environment: bool):
 
         context.close()
 
-def start_engine(headless: bool):
+def start_engine(headless:bool):
     global engine
     log("Starting browser engine...", LogLevel.PENDING)
 
@@ -296,17 +296,22 @@ def approve_all_pending_issues():
     issues = get_quality_issues(assignee=main.AUTHORIZED_USER, status=o_web.QualityIssue.Status.APPROVAL)
     log(f"\n-----\nAPPROVING {len(issues)} OPEN ISSUES.\n-----\n", LogLevel.SUCCESS)
 
+    successful_approvals = 0
     for i, issue in enumerate(issues):
         log(f"----- ({i+1}/{len(issues)}) | ETA: {sec_to_mmss(avg(t_diffs)*(len(issues)-i))} -----")
         t_1 = datetime.now()
 
         qi = o_web.QualityIssue(issue)
-        o_api.QualityIssueInterface.approve_issue(qi.issue_id)
+        approval = o_api.QualityIssueInterface.approve_issue(qi.issue_id)
 
-        t_diffs.append((datetime.now() - t_1).total_seconds())
+        if approval:
+            successful_approvals += 1
+            t_diffs.append((datetime.now() - t_1).total_seconds())
 
-    log(f"\n-----\nSUCCESSFULLY APPROVED {len(issues)} OPEN ISSUES.\n-----", LogLevel.SUCCESS)
+    log(f"\n-----\nSUCCESSFULLY APPROVED {successful_approvals}/{(len(issues))} OPEN ISSUES.\n-----", LogLevel.SUCCESS)
 
+def test_func():
+    pass
 
 def open_new():
     validate_api(); assert engine is not None

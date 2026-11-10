@@ -4,6 +4,8 @@ from collections.abc import Callable
 
 from logger import *
 lazy import Engines.oracle_engine as fscm
+from main import DEV_MODE
+
 
 class Button:
     def __init__(self, name: str, action: Callable):
@@ -77,11 +79,19 @@ class Pages:
                 Button(
                     "Approve All Pending Quality Issues",
                     lambda args: fscm.approve_all_pending_issues()
+                )
+            ]
+            + [
+                Button(
+                    "Test Function",
+                    lambda args: fscm.test_func()
                 ),
+            ] if DEV_MODE else []
+            + [
                 Button(
                     "Exit",
                     sys.exit
-                )
+                ),
             ],
             _context = []
         )

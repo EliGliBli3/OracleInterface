@@ -11,12 +11,15 @@ class LogLevel(Enum):
     PENDING = '🔵'
     WARN = '🟡'
     ERROR = '🔴'
+    DEV = '🟣'
     NONE = '⚪'
 
 def log(msg, level: LogLevel = LogLevel.NONE):
     global LOG_NAME
-
     val = str(msg)
+
+    if level == LogLevel.DEV and not main.DEV_MODE:
+        return
 
     # For the log (uses ':')
     time_log = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]

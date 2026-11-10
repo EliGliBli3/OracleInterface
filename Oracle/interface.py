@@ -382,12 +382,19 @@ class QualityIssueInterface:
 
             if status != "Approval":
                 log("Cannot approve a quality issue unless it is in approval!", LogLevel.WARN)
-                return
+                return False
 
             approve_button = p.get_by_role("button", name="Approve", exact=True)
             if approve_button.count() == 0:
+                change_status_link = p.get_by_role("link", name="Change Status", exact=True)
+                change_status_link.click()
+
+                popup = p.locator(".AFPopupMenuPopup")
+                popup.get_by_text("Closed").click()
+                p.get_by_role("button", name="Submit", exact=True).click()
+
                 log(f"NC{issue_id} is in a bad state (This is a known Oracle bug).\nNC will have to be closed manually.")
-                return
+                return False
 
             approve_button.click()
             popup = p.locator('.AFPopupSelector')
@@ -418,6 +425,7 @@ class QualityIssueInterface:
             stage += 1 #6
 
             log(f"Approved NC{issue_id}! ({disposition})", LogLevel.SUCCESS)
+            return True
         except Exception as e:
             match stage:
                 case 0:
@@ -436,6 +444,7 @@ class QualityIssueInterface:
                     stage_msg = "N/A"
 
             log(f"Failed to approve NC{issue_id}. Skipping\n\tStage: {stage_msg}\n\tException: {e}", LogLevel.WARN)
+            return False
 
 
 def new_work_order(engine: Engine, _info: o_web.WorkOrder.BaseInformation):

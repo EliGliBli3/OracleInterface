@@ -8,7 +8,7 @@ from logger import *
 from update_handler import APP_VERSION, check_for_updates
 
 FROZEN = getattr(sys, "frozen", False)
-
+DEV_MODE: bool = True
 
 def playwright_driver() -> tuple[Path, Path]:
     import playwright
@@ -115,6 +115,7 @@ if __name__ == '__main__':
             err_break(f"Failed to install browsers.\n\t{e}")
 
 
+    log(">>>> DEV MODE <<<<<", LogLevel.DEV)
     log("Starting Oracle Interface...", LogLevel.PENDING)
 
     fscm.prompt_login(test_environment=False)
