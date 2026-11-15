@@ -384,6 +384,8 @@ class QualityIssueInterface:
                 log("Cannot approve a quality issue unless it is in approval!", LogLevel.WARN)
                 return False
 
+            stage += 1  # 3
+
             approve_button = p.get_by_role("button", name="Approve", exact=True)
             if approve_button.count() == 0:
                 change_status_link = p.get_by_role("link", name="Change Status", exact=True)
@@ -393,32 +395,33 @@ class QualityIssueInterface:
                 popup.get_by_text("Closed").click()
                 p.get_by_role("button", name="Submit", exact=True).click()
 
-                log(f"NC{issue_id} is in a bad state (This is a known Oracle bug).\nNC will have to be closed manually.")
-                return False
+                stage += 1  # 4
 
-            approve_button.click()
-            popup = p.locator('.AFPopupSelector')
-            stage += 1 #3
+                return True
+            else:
+                approve_button.click()
+                popup = p.locator('.AFPopupSelector')
 
-            disposition = p.get_by_role("combobox", name="Disposition", exact=True).get_attribute('title')
+                disposition = p.get_by_role("combobox", name="Disposition", exact=True).get_attribute('title')
 
-            approval_message = "Miscellaneous Non-Conformance Issue Approval."
-            match disposition:
-                case "Dispose As Scrap":
-                    approval_message = "Scrapped."
-                case "Rework to Specification":
-                    approval_message = "Rework Paperwork Complete."
-                case "Use As Is":
-                    approval_message = "UAI per Engineering"
-            approval_message += f"\n{logger.LOG_NAME}"
+                approval_message = "Miscellaneous Non-Conformance Issue Approval."
+                match disposition:
+                    case "Dispose As Scrap":
+                        approval_message = "Scrapped."
+                    case "Rework to Specification":
+                        approval_message = "Rework Paperwork Complete."
+                    case "Use As Is":
+                        approval_message = "UAI per Engineering"
+                approval_message += f"\n{logger.LOG_NAME}"
 
-            approval_comment_textbox = popup.get_by_role("textbox", name="Comments", exact=True)
-            approval_comment_textbox.click()
-            approval_comment_textbox.fill(approval_message)
-            stage += 1 #4
+                approval_comment_textbox = popup.get_by_role("textbox", name="Comments", exact=True)
+                approval_comment_textbox.click()
+                approval_comment_textbox.fill(approval_message)
+                stage += 1  # 4
 
-            popup.get_by_role("button", name="Approve", exact=True).click()
-            #popup.get_by_role("button", name="Cancel", exact=True).click() # FOR TESTING
+                popup.get_by_role("button", name="Approve", exact=True).click()
+                # popup.get_by_role("button", name="Cancel", exact=True).click() # FOR TESTING
+
             stage += 1 #5
 
             p.get_by_role("button", name="Save and Close", exact=True).click()
