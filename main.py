@@ -126,7 +126,7 @@ if __name__ == '__main__':
     log("Starting Oracle Interface...", LogLevel.PENDING)
 
     fscm.prompt_login(test_environment=TEST_MODE)
-    fscm.start_engine(headless=True)
+    fscm.start_engine(headless=not DEV_MODE)
 
     log("Oracle Interface Launched!", LogLevel.SUCCESS)
     os.system('cls')
