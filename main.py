@@ -9,6 +9,9 @@ from update_handler import APP_VERSION, check_for_updates
 
 FROZEN = getattr(sys, "frozen", False)
 DEV_MODE: bool = True
+TEST_MODE: bool = True
+
+#region Browser Validation
 
 def playwright_driver() -> tuple[Path, Path]:
     import playwright
@@ -47,6 +50,7 @@ def install_browsers():
     if not are_browsers_installed():
         err_break("Installer finished but the browser folder is missing.")
 
+#endregion
 
 lazy from Engines import oracle_engine as fscm, cli_engine as cli
 
@@ -57,10 +61,11 @@ ORACLE_TEST_HOST = "https://fa-eovh-test-saasfaprod1.fa.ocs.oraclecloud.com"
 
 AUTHORIZED_USER: str = ""
 
-test_environment: bool = False
 alive: bool = True
 
 program_start = datetime.now()
+
+#region Exit/Signal Handling
 sys_exit = sys.exit
 
 def get_signal_info(exit_code: int):
@@ -95,6 +100,8 @@ def close(code: int = 0):
     fscm.dispose()
     sys_exit(code)
 
+#endregion
+
 if __name__ == '__main__':
     sys.exit = close
 
@@ -118,7 +125,7 @@ if __name__ == '__main__':
     log(">>>> DEV MODE <<<<<", LogLevel.DEV)
     log("Starting Oracle Interface...", LogLevel.PENDING)
 
-    fscm.prompt_login(test_environment=False)
+    fscm.prompt_login(test_environment=TEST_MODE)
     fscm.start_engine(headless=True)
 
     log("Oracle Interface Launched!", LogLevel.SUCCESS)
