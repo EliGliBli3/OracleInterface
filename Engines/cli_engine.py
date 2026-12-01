@@ -87,12 +87,12 @@ class Pages:
                     lambda args: go_to_page(self.mass_disposition_ncs)
                 )
             ]
-            + [
+            + ([
                 Button(
                     "Test Function",
                     lambda args: fscm.test_func()
                 ),
-            ] if DEV_MODE else []
+            ] if DEV_MODE else [])
             + [
                 Button(
                     "Exit",
