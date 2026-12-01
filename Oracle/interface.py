@@ -6,6 +6,7 @@ import playwright.sync_api
 from playwright.sync_api import Playwright, Page
 
 import logger
+import main
 import utils
 from Engines import oracle_engine
 from logger import *
@@ -395,6 +396,8 @@ class QualityIssueInterface:
                 popup.get_by_text("Closed").click()
                 p.get_by_role("button", name="Submit", exact=True).click()
 
+                p.get_by_role("button", name="Done", exact=True).click()
+
                 stage += 1  # 4
 
                 return True
@@ -406,11 +409,11 @@ class QualityIssueInterface:
 
                 approval_message = "Miscellaneous Non-Conformance Issue Approval."
                 match disposition:
-                    case "Dispose As Scrap":
+                    case QI.Disposition.DISPOSE_AS_SCRAP.value:
                         approval_message = "Scrapped."
-                    case "Rework to Specification":
+                    case QI.Disposition.REWORK_TO_SPECIFICATION.value:
                         approval_message = "Rework Paperwork Complete."
-                    case "Use As Is":
+                    case QI.Disposition.USE_AS_IS.value:
                         approval_message = "UAI per Engineering"
                 approval_message += f"\n{logger.LOG_NAME}"
 
@@ -422,10 +425,10 @@ class QualityIssueInterface:
                 popup.get_by_role("button", name="Approve", exact=True).click()
                 # popup.get_by_role("button", name="Cancel", exact=True).click() # FOR TESTING
 
+                p.get_by_role("button", name="Save and Close", exact=True).click()
+
             stage += 1 #5
 
-            p.get_by_role("button", name="Save and Close", exact=True).click()
-            stage += 1 #6
 
             log(f"Approved NC{issue_id}! ({disposition})", LogLevel.SUCCESS)
             return True
@@ -441,12 +444,64 @@ class QualityIssueInterface:
                     stage_msg = "Enter approval comment"
                 case 4:
                     stage_msg = "Confirm approval"
-                case 5:
-                    stage_msg = "Close quality issue"
                 case _:
                     stage_msg = "N/A"
 
             log(f"Failed to approve NC{issue_id}. Skipping\n\tStage: {stage_msg}\n\tException: {e}", LogLevel.WARN)
+            return False
+
+    @staticmethod
+    def set_disposition(issue_id: int, disposition: QI.Disposition, comment: str = "", set_approval: bool = False):
+        oracle_engine.validate_api(); assert oracle_engine.engine is not None
+        try:
+            p: Page = nav.goto_quality_issue(oracle_engine.engine, str(issue_id))
+            disposition_combobox = p.get_by_role("combobox", name="Disposition", exact=True)
+            disposition_combobox.select_option(disposition.value)
+
+            workflow_combobox = p.get_by_role("combobox", name="Workflow", exact=True)
+            match disposition:
+                case QI.Disposition.REWORK_TO_SPECIFICATION:
+                    workflow = "ICH_Rework Issue Approval"
+                case QI.Disposition.DISPOSE_AS_SCRAP:
+                    workflow = "ICH_Scrap Issue Approval"
+                case _:
+                    workflow = "ICH_MRB Issue Approval"
+            workflow_combobox.select_option(workflow)
+
+            if len(comment) > 0:
+                disposition_comment_textbox = p.get_by_role("textbox", name="Disposition Comment", exact=True)
+                disposition_comment_textbox.click()
+                disposition_comment_textbox.fill(comment)
+
+            if set_approval:
+                assignee_combobox = p.get_by_role("combobox", name="Assigned To", exact=True)
+                assignee_combobox.click()
+                assignee_combobox.fill(main.AUTHORIZED_USER)
+
+                p.get_by_role("button", name="Save", exact=True).click()
+                p.get_by_role("button", name="Change Status", exact=True).click()
+                p.get_by_role("link", name = "Change Status", exact=True).click()
+
+                change_status_popup = p.locator(".AFPopupMenuPopup")
+                change_status_popup.get_by_text("Approval").first.click()
+
+                approval_popup = p.locator('.AFPopupSelector')
+                approval_popup.get_by_role("img", name="Add", exact=True).click()
+
+                username_textbox = p.get_by_role("textbox", name="User Name", exact=True)
+                username_textbox.click()
+                username_textbox.fill(main.AUTHORIZED_USER)
+
+                p.get_by_role("button", name="Search", exact=True).click()
+                p.get_by_role("cell", name=main.AUTHORIZED_USER, exact=True).click()
+                p.get_by_role("button", name="Apply and Close", exact=True).click()
+                p.get_by_role("button", name="Submit", exact=True).click()
+
+
+            p.get_by_role("button", name="Save and Close", exact=True).click()
+            return True
+        except Exception as e:
+            log(f"Could not set disposition for NC {issue_id} ({e})", LogLevel.WARN)
             return False
 
 

@@ -74,7 +74,6 @@ def prompt_login(test_environment: bool):
     login_url = f"{ORACLE_HOST}/fscmUI/faces/FuseWelcome"
     if test_environment:
         log("\n!!!!!\nPROGRAM IS LAUNCHING IN THE ORACLE TEST ENVIRONMENT.\nCHANGES WILL NOT BE PUSHED TO PRODUCTION.\n!!!!!", LogLevel.WARN)
-        main.test_environment = True
         login_url = f"{ORACLE_TEST_HOST}/fscmUI/faces/FuseWelcome"
 
     log("Prompting user login...", LogLevel.PENDING)
@@ -309,6 +308,11 @@ def approve_all_pending_issues():
             t_diffs.append((datetime.now() - t_1).total_seconds())
 
     log(f"\n-----\nSUCCESSFULLY APPROVED {successful_approvals}/{(len(issues))} OPEN ISSUES.\n-----", LogLevel.SUCCESS)
+
+# Temporary function to meet our immediate needs. A more robust solution will be implemented.
+def mass_disposition_and_set_approval(nc_list: list[int], disposition: o_web.QualityIssue.Disposition):
+    for nc in nc_list:
+        o_api.QualityIssueInterface.set_disposition(nc, disposition, set_approval=True)
 
 def test_func():
     pass

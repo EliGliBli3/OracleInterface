@@ -30,7 +30,7 @@ class InputPage(Page):
 
 curr_page: Page
 
-def go_to_page(page: ButtonPage | InputPage):
+def go_to_page(page: ButtonPage | InputPage, _context: list[str] | None = None):
     global curr_page
 
     os.system('cls')
@@ -65,6 +65,8 @@ class Pages:
     def __init__(self):
         self.home = None
         self.get_wo = None
+        self.mass_disposition_ncs = None
+        self.mass_disposition_disposition = None
 
         self.set_pages()
 
@@ -79,6 +81,10 @@ class Pages:
                 Button(
                     "Approve All Pending Quality Issues",
                     lambda args: fscm.approve_all_pending_issues()
+                ),
+                Button(
+                    "Mass Disposition and Set Approval",
+                    lambda args: go_to_page(self.mass_disposition_ncs)
                 )
             ]
             + [
@@ -103,8 +109,28 @@ class Pages:
             _context = []
         )
 
+        self.mass_disposition_ncs = InputPage(
+            "Mass Disposition and Set Approval",
+            "Enter comma-separated list of NC numbers (JUST THE NUMBER, NO 'NC' OR OTHER CHARACTERS)",
+            lambda args: go_to_page(self.mass_disposition_disposition, args[0]),
+            _context= []
+        )
+        self.mass_disposition_disposition = lambda _context: ButtonPage(
+            "Choose a Disposition",
+            {
+                Button(
+                    "Rework to Specification",
+                    lambda args: fscm.mass_disposition_and_set_approval(_context.strip().split(','), )
+                )
+            }
+        )
+
     def page_get_wo_action(_input: str):
         log("This feature is currently under development. Sorry!")
+
+        foo: str = ""
+        foo.strip().split(',')
+
         return
 
         log(f"Fetching WO-SAU-{_input[0]}")

@@ -9,7 +9,7 @@ from update_handler import APP_VERSION, check_for_updates
 
 FROZEN = getattr(sys, "frozen", False)
 DEV_MODE: bool = True
-TEST_MODE: bool = True
+TEST_MODE: bool = False
 
 #region Browser Validation
 

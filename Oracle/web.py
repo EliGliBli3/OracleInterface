@@ -121,6 +121,11 @@ class QualityIssue:
         INTERIM_APPROVAL = "Interim Approval"
         DEFINITION = "Definition"
 
+    class Disposition(Enum):
+        REWORK_TO_SPECIFICATION = "Rework to Specification"
+        DISPOSE_AS_SCRAP = "Dispose As Scrap"
+        USE_AS_IS = "Use As Is"
+
     def __init__(self, issue_id: int|str):
         self.issue_id: int = try_or(
             lambda: int(re.sub(

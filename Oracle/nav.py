@@ -36,7 +36,7 @@ def get_saved_page(_type: SavedPageType|str, navigate: Callable):
 def get_deeplink(org_code: OrgCode | str, _type: web.DeeplinkObjType, action: web.DeeplinkAction, params: dict):
     org_code_str = org_code.value if isinstance(org_code, OrgCode) else org_code
     url = (
-        f"{main.ORACLE_TEST_HOST if main.test_environment else main.ORACLE_HOST}/fscmUI/faces/deeplink"
+        f"{main.ORACLE_TEST_HOST if main.TEST_MODE else main.ORACLE_HOST}/fscmUI/faces/deeplink"
         f"?objType={_type.value}&action={action.value}" +
         (f"&objKey=organizationCode={org_code_str}" if action != web.DeeplinkAction.NONE else "")
     )
