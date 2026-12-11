@@ -153,15 +153,6 @@ def dispose():
         engine.pw.stop()
 #endregion
 
-
-#TODO:
-#   - **Session warmer**
-#   - **Workers**
-#   - Fetch NCs between dates (default to Monday -> Now)
-#   - Close rework NCs
-#   - Assign NCs
-#   - Close scrap NCs
-
 #Region Oracle Getters
 
 def get_work_order(wo_id: str):
