@@ -396,8 +396,6 @@ class QualityIssueInterface:
                 popup.get_by_text("Closed").click()
                 p.get_by_role("button", name="Submit", exact=True).click()
 
-                p.get_by_role("button", name="Done", exact=True).click()
-
                 stage += 1  # 4
 
                 return True
@@ -425,8 +423,8 @@ class QualityIssueInterface:
                 popup.get_by_role("button", name="Approve", exact=True).click()
                 # popup.get_by_role("button", name="Cancel", exact=True).click() # FOR TESTING
 
-                p.get_by_role("button", name="Save and Close", exact=True).click()
-
+            selected_tab = p.locator('[class*="p_AFSelected"]')
+            selected_tab.get_by_role("img", name="Close Tab", exact=True).click()
             stage += 1 #5
 
 
