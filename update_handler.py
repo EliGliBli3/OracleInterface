@@ -230,7 +230,7 @@ def check_for_updates():
 
     except Exception as error:
         print(f"Update check failed: {error}")
-        return False
+        return None
 
 
 def main():

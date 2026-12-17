@@ -8,7 +8,7 @@ from logger import *
 from update_handler import APP_VERSION, check_for_updates
 
 FROZEN = getattr(sys, "frozen", False)
-DEV_MODE: bool = False
+DEV_MODE: bool = True
 TEST_MODE: bool = False
 
 #region Browser Validation
@@ -110,8 +110,12 @@ if __name__ == '__main__':
     sys.excepthook = handle_exception
 
     log(f"CURRENT VERSION: {APP_VERSION}")
-    if check_for_updates():
-        sys.exit(0)
+
+    updates = check_for_updates()
+    # If the update can't be fetched (repo is private or invalid), proceed with installed update.
+    if updates is not None: # != null
+        if updates: # == true
+            sys.exit(0)
 
     if not are_browsers_installed():
         try:

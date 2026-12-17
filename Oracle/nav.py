@@ -82,6 +82,7 @@ def goto_quality_issues(engine: Engine):
     page_type = SavedPageType.QUALITY_ISSUES_SEARCH
     def navigate():
         p: Page = new_tab(engine)
+        p.set_default_timeout(150000)
 
         try:
             target_url = get_deeplink(

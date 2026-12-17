@@ -24,4 +24,16 @@ def sec_to_mmss(seconds: float):
     minutes, seconds = divmod(seconds, 60)
     return f"{int(minutes):02d}:{int(round(seconds))}"
 
+def fetch_excel_column(col_name: str, ):
+    with p.expect_download() as dl_info:
+        p.get_by_role("img", name="Export to Excel", exact=True).click()
+    dl = dl_info.value
+    dl_path = Path("temp/quality_issues/issues.xls")
+
+    dl_path.unlink(missing_ok=True)
+    dl.save_as(dl_path)
+
+    tables = pd.read_html(dl_path)
+    return tables[0]['Number']
+
 

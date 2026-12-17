@@ -394,11 +394,12 @@ class QualityIssueInterface:
 
                 popup = p.locator(".AFPopupMenuPopup")
                 popup.get_by_text("Closed").click()
+
+                p.wait_for_load_state("networkidle")
+
                 p.get_by_role("button", name="Submit", exact=True).click()
 
                 stage += 1  # 4
-
-                return True
             else:
                 approve_button.click()
                 popup = p.locator('.AFPopupSelector')
@@ -420,10 +421,16 @@ class QualityIssueInterface:
                 approval_comment_textbox.fill(approval_message)
                 stage += 1  # 4
 
+                p.wait_for_load_state("networkidle")
+
                 popup.get_by_role("button", name="Approve", exact=True).click()
                 # popup.get_by_role("button", name="Cancel", exact=True).click() # FOR TESTING
 
+            p.wait_for_load_state("networkidle")
             selected_tab = p.locator('[class*="p_AFSelected"]')
+
+            # Some BS to make oracle stop erroring out idk it works maybe
+            p.wait_for_timeout(500)
             selected_tab.get_by_role("img", name="Close Tab", exact=True).click()
             stage += 1 #5
 
